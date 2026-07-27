@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Árbol de la Vida · 49 Puertas del Omer — Sefirot × Sefirot</title>
+<style>
+  :root {
+    --gold: #d4af37;
+    --gold-light: #f0d878;
+    --gold-dim: #8a7320;
+    --ink: #0a0e2a;
+    --ink-light: #141a3d;
+    --ink-soft: #1e2550;
+    --parchment: #f5ecd7;
+    --parchment-dim: #c9bfa3;
+    --blue-sacred: #4a6fa5;
+    --blue-light: #7a9cc6;
+    --white-sacred: #faf6e9;
+    --red-gevurah: #a83232;
+    --green-tiferet: #4a8a5c;
+    --purple-yesod: #6a4a8a;
+    --shadow: rgba(0,0,0,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: radial-gradient(ellipse at top, #0f1440 0%, var(--ink) 70%);
+    color: var(--parchment);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+    background: linear-gradient(180deg, #050818 0%, transparent 100%);
+    border-bottom: 1px solid rgba(212,175,55,0.3);
+    position: relative;
+  }
+  header::before {
+    content: '✡';
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5rem;
+    color: var(--gold);
+    opacity: 0.4;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-top: 1rem;
+  }
+  header h1 span { font-weight: 700; font-style: italic; }
+  header .hebrew-title {
+    font-size: 1.4rem;
+    color: var(--gold-light);
+    margin-top: 0.3rem;
+    direction: rtl;
+    letter-spacing: 0.2em;
+  }
+  header p {
+    margin-top: 0.8rem;
+    font-size: 0.9rem;
+    color: var(--parchment-dim);
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ── NAV TABS ── */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 1.2rem 1rem;
+    flex-wrap: wrap;
+    background: var(--ink-light);
+    border-bottom: 1px solid rgba(212,175,55,0.15);
+  }
+  .tab-btn {
+    padding: 0.55rem 1.2rem;
+    border: 1px solid var(--gold-dim);
+    background: transparent;
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.3s;
+  }
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--gold);
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
+  .section.active { display: block; }
+  .section-title {
+    text-align: center;
+    color: var(--gold);
+    font-size: 1.2rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .section-subtitle {
+    text-align: center;
+    color: var(--parchment-dim);
+    font-size: 0.85rem;
+    font-style: italic;
+    margin-bottom: 2rem;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── TREE VISUALIZATION ── */
+  .tree-container {
+    position: relative;
+    max-width: 700px;
+    margin: 0 auto 2rem;
+    aspect-ratio: 1/1.2;
+  }
+  .tree-svg {
+    width: 100%;
+    height: 100%;
+  }
+  .sefira-node {
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .sefira-node:hover circle {
+    stroke-width: 3;
+    filter: drop-shadow(0 0 12px currentColor);
+  }
+  .sefira-node text {
+    font-family: 'Georgia', serif;
+    fill: var(--parchment);
+    pointer-events: none;
+  }
+  .sefira-node .hebrew-label {
+    font-size: 14px;
+    fill: var(--gold-light);
+  }
+  .sefira-node .name-label {
+    font-size: 10px;
+    fill: var(--parchment-dim);
+  }
+  .path-line {
+    stroke: rgba(212,175,55,0.25);
+    stroke-width: 1.2;
+    fill: none;
+  }
+  .path-line.highlight {
+    stroke: var(--gold);
+    stroke-width: 2;
+    filter: drop-shadow(0 0 4px var(--gold));
+  }
+
+  /* ── SELECTOR PANEL ── */
+  .selector-panel {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1.5rem;
+    align-items: start;
+    margin-bottom: 2rem;
+  }
+  @media(max-width:900px) {
+    .selector-panel { grid-template-columns: 1fr; }
+    .selector-mid { order: -1; }
+  }
+  .selector-box {
+    background: var(--ink-light);
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 6px;
+    padding: 1.2rem;
+  }
+  .selector-box h3 {
+    color: var(--gold);
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+    font-weight: 400;
+  }
+  .selector-box .sub {
+    color: var(--parchment-dim);
+    font-size: 0.75rem;
+    font-style: italic;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(212,175,55,0.1);
+  }
+  .sefira-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .sefira-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    background: rgba(245,236,215,0.03);
+    border: 1px solid rgba(212,175,55,0.1);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .sefira-item:hover {
+    background: rgba(212,175,55,0.08);
+    border-color: var(--gold-dim);
+    transform: translateX(3px);
+  }
+  .sefira-item.selected {
+    background: rgba(212,175,55,0.15);
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(212,175,55,0.15);
+  }
+  .sefira-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .sefira-info { flex: 1; min-width: 0; }
+  .sefira-info .heb {
+    font-size: 1rem;
+    color: var(--gold-light);
+    direction: rtl;
+    display: inline-block;
+  }
+  .sefira-info .name {
+    font-size: 0.85rem;
+    color: var(--parchment);
+    margin-left: 0.5rem;
+  }
+  .sefira-info .attr {
+    font-size: 0.7rem;
+    color: var(--parchment-dim);
+    font-style: italic;
+    display: block;
+    margin-top: 0.15rem;
+  }
+
+  .selector-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    color: var(--gold-dim);
+    font-size: 2rem;
+    text-align: center;
+  }
+  .selector-mid .times { font-size: 2.5rem; color: var(--gold); }
+  .selector-mid .label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--parchment-dim);
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  /* ── RESULT PANEL ── */
+  .result-panel {
+    background: linear-gradient(135deg, var(--ink-light) 0%, var(--ink-soft) 100%);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 2rem;
+    min-height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 30% 30%, rgba(212,175,55,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .result-placeholder {
+    text-align: center;
+    color: var(--parchment-dim);
+    font-style: italic;
+    padding: 2rem 0;
+  }
+  .result-content { position: relative; z-index: 1; }
+  .result-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid rgba(212,175,55,0.2);
+  }
+  .result-day {
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .result-combo {
+    font-size: 1.5rem;
+    color: var(--gold-light);
+    margin-bottom: 0.3rem;
+  }
+  .result-hebrew {
+    font-size: 1.8rem;
+    color: var(--gold);
+    direction: rtl;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+  }
+  .result-subtitle {
+    font-size: 0.85rem;
+    color: var(--parchment-dim);
+    font-style: italic;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  @media(max-width:600px) {
+    .result-grid { grid-template-columns: 1fr; }
+  }
+  .result-card {
+    background: rgba(245,236,215,0.04);
+    border-left: 3px solid var(--gold);
+    padding: 1rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .result-card h4 {
+    color: var(--gold);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-weight: 400;
+  }
+  .result-card p {
+    font-size: 0.88rem;
+    color: var(--parchment);
+    line-height: 1.6;
+  }
+  .result-card .heb-inline {
+    color: var(--gold-light);
+    direction: rtl;
+    unicode-bidi: embed;
+  }
+  .result-reflection {
+    background: rgba(212,175,55,0.08);
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 6px;
+    padding: 1.2rem;
+    margin-top: 1rem;
+  }
+  .result-reflection h4 {
+    color: var(--gold);
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+  }
+  .result-reflection p {
+    font-size: 0.88rem;
+    color: var(--parchment);
+    line-height: 1.7;
+    font-style: italic;
+  }
+  .result-practice {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: rgba(74,111,165,0.1);
+    border-left: 3px solid var(--blue-sacred);
+    border-radius: 0 4px 4px 0;
+  }
+  .result-practice h4 {
+    color: var(--blue-light);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    font-weight: 400;
+  }
+  .result-practice p {
+    font-size: 0.85rem;
+    color: var(--parchment);
+    line-height: 1.6;
+  }
+
+  /* ── MATRIX 7x7 ── */
+  .matrix-container { overflow-x: auto; padding-bottom: 1rem; }
+  .matrix-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 700px;
+    font-size: 0.72rem;
+  }
+  .matrix-table th {
+    background: var(--ink-light);
+    color: var(--gold);
+    padding: 0.6rem 0.3rem;
+    border: 1px solid rgba(212,175,55,0.15);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    font-size: 0.7rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .matrix-table th .heb-small {
+    display: block;
+    font-size: 1rem;
+    color: var(--gold-light);
+    direction: rtl;
+  }
+  .matrix-table th.corner {
+    background: var(--ink);
+    color: var(--parchment-dim);
+    font-size: 0.65rem;
+    font-style: italic;
+  }
+  .matrix-table td {
+    border: 1px solid rgba(212,175,55,0.08);
+    padding: 0.5rem 0.3rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    vertical-align: middle;
+  }
+  .matrix-table td:hover {
+    background: rgba(212,175,55,0.15);
+    transform: scale(1.05);
+    z-index: 1;
+    position: relative;
+    box-shadow: 0 0 10px rgba(212,175,55,0.2);
+  }
+  .matrix-table .row-header {
+    background: var(--ink-light);
+    color: var(--gold);
+    font-weight: 400;
+    text-align: left;
+    padding-left: 0.6rem;
+    min-width: 90px;
+  }
+  .matrix-table .row-header .heb-small {
+    display: inline-block;
+    font-size: 1rem;
+    color: var(--gold-light);
+    direction: rtl;
+    margin-right: 0.4rem;
+  }
+  .matrix-num {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+  }
+  .matrix-name {
+    font-size: 0.6rem;
+    color: var(--parchment-dim);
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* ── GUIDE CARDS ── */
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.2rem;
+  }
+  .guide-card {
+    background: var(--ink-light);
+    border: 1px solid rgba(212,175,55,0.15);
+    border-radius: 6px;
+    padding: 1.3rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .guide-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--card-color, var(--gold));
+  }
+  .guide-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px var(--shadow);
+  }
+  .guide-card .top-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .guide-card .big-dot {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .guide-card .titles h4 {
+    color: var(--gold-light);
+    font-size: 1.1rem;
+    font-weight: 400;
+  }
+  .guide-card .titles .heb-big {
+    font-size: 1.3rem;
+    color: var(--gold);
+    direction: rtl;
+    display: inline-block;
+    margin-right: 0.5rem;
+  }
+  .guide-card .titles .attr-line {
+    font-size: 0.75rem;
+    color: var(--parchment-dim);
+    font-style: italic;
+    margin-top: 0.2rem;
+  }
+  .guide-card .desc {
+    font-size: 0.85rem;
+    color: var(--parchment);
+    line-height: 1.6;
+    margin-bottom: 0.8rem;
+  }
+  .guide-card .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+  }
+  .guide-card .col-virtue {
+    padding: 0.5rem;
+    background: rgba(74,138,92,0.1);
+    border-left: 2px solid var(--green-tiferet);
+    border-radius: 0 3px 3px 0;
+  }
+  .guide-card .col-shadow {
+    padding: 0.5rem;
+    background: rgba(168,50,50,0.1);
+    border-left: 2px solid var(--red-gevurah);
+    border-radius: 0 3px 3px 0;
+  }
+  .guide-card .col-virtue strong,
+  .guide-card .col-shadow strong {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+  .guide-card .col-virtue strong { color: #7bc492; }
+  .guide-card .col-shadow strong { color: #d87070; }
+
+  /* ── PATHS / LETTERS ── */
+  .paths-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.8rem;
+  }
+  .path-card {
+    background: var(--ink-light);
+    border: 1px solid rgba(212,175,55,0.12);
+    border-radius: 4px;
+    padding: 0.9rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    transition: all 0.3s;
+  }
+  .path-card:hover {
+    border-color: var(--gold-dim);
+    background: rgba(212,175,55,0.05);
+  }
+  .path-letter {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(212,175,55,0.1);
+    border: 1px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: var(--gold);
+    direction: rtl;
+    flex-shrink: 0;
+  }
+  .path-info { flex: 1; min-width: 0; }
+  .path-info .path-name {
+    color: var(--gold-light);
+    font-size: 0.9rem;
+  }
+  .path-info .path-meaning {
+    font-size: 0.75rem;
+    color: var(--parchment-dim);
+    font-style: italic;
+  }
+  .path-info .path-connects {
+    font-size: 0.7rem;
+    color: var(--blue-light);
+    margin-top: 0.2rem;
+  }
+
+  /* ── MOOD / STATE FINDER ── */
+  .mood-section {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .mood-section h3 {
+    color: var(--gold);
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    font-weight: 400;
+  }
+  .mood-section .intro {
+    color: var(--parchment-dim);
+    font-size: 0.85rem;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .mood-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  .mood-btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(212,175,55,0.25);
+    background: rgba(212,175,55,0.04);
+    color: var(--parchment);
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82rem;
+    transition: all 0.3s;
+  }
+  .mood-btn:hover, .mood-btn.active {
+    background: var(--gold);
+    color: var(--ink);
+    border-color: var(--gold);
+  }
+  .mood-result {
+    background: var(--ink-light);
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 6px;
+    padding: 1.5rem;
+    max-width: 750px;
+    margin: 0 auto;
+    text-align: left;
+    display: none;
+  }
+  .mood-result h4 {
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    font-weight: 400;
+  }
+  .mood-result p {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--parchment);
+    margin-bottom: 0.8rem;
+  }
+  .mood-sefira-box {
+    margin-top: 0.8rem;
+    padding: 0.9rem;
+    background: rgba(74,111,165,0.1);
+    border-left: 3px solid var(--blue-sacred);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.85rem;
+    color: var(--parchment);
+  }
+  .mood-sefira-box strong { color: var(--blue-light); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: rgba(245,236,215,0.3);
+    font-size: 0.75rem;
+    border-top: 1px solid rgba(212,175,55,0.1);
+    margin-top: 2rem;
+    font-style: italic;
+  }
+  footer a { color: var(--gold); text-decoration: none; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--ink); }
+  ::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.5s ease-out; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>✡ Árbol de la <span>Vida</span></h1>
+  <div class="hebrew-title">עץ החיים · Etz JaJaim</div>
+  <p>Las 10 Sefirot y las 49 puertas del Omer: cada atributo divino contiene a los siete atributos inferiores, revelando 49 combinaciones para el refinamiento del alma (<em>Tikún HaMiddot</em>).</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="showTab('tree', event)">✡ El Árbol</button>
+  <button class="tab-btn" onclick="showTab('selector', event)">☯ 49 Puertas</button>
+  <button class="tab-btn" onclick="showTab('matrix', event)">▦ Matriz 7×7</button>
+  <button class="tab-btn" onclick="showTab('mood', event)">♡ Estado del Alma</button>
+  <button class="tab-btn" onclick="showTab('sefirot', event)">☰ Las 10 Sefirot</button>
+  <button class="tab-btn" onclick="showTab('paths', event)">⟡ Las 22 Sendas</button>
+</nav>
+
+<!-- ════════════ TAB 1: ÁRBOL ════════════ -->
+<div id="tab-tree" class="section active">
+  <h2 class="section-title">El Árbol de la Vida</h2>
+  <p class="section-subtitle">Las 10 Sefirot y las 22 sendas que las conectan. Haz clic en cualquier sefirá para explorarla.</p>
+  <div class="tree-container">
+    <svg class="tree-svg" viewBox="0 0 500 600" xmlns="http://www.w3.org/2000/svg">
+      <!-- Paths (22 sendas) -->
+      <g id="paths-group">
+        <!-- Columna central -->
+        <line class="path-line" x1="250" y1="60" x2="250" y2="150"/>
+        <line class="path-line" x1="250" y1="150" x2="250" y2="250"/>
+        <line class="path-line" x1="250" y1="250" x2="250" y2="350"/>
+        <line class="path-line" x1="250" y1="350" x2="250" y2="450"/>
+        <line class="path-line" x1="250" y1="450" x2="250" y2="540"/>
+        <!-- Columna izquierda -->
+        <line class="path-line" x1="120" y1="150" x2="120" y2="250"/>
+        <line class="path-line" x1="120" y1="250" x2="120" y2="350"/>
+        <line class="path-line" x1="120" y1="350" x2="120" y2="450"/>
+        <!-- Columna derecha -->
+        <line class="path-line" x1="380" y1="150" x2="380" y2="250"/>
+        <line class="path-line" x1="380" y1="250" x2="380" y2="350"/>
+        <line class="path-line" x1="380" y1="350" x2="380" y2="450"/>
+        <!-- Diagonales -->
+        <line class="path-line" x1="250" y1="60" x2="120" y2="150"/>
+        <line class="path-line" x1="250" y1="60" x2="380" y2="150"/>
+        <line class="path-line" x1="120" y1="150" x2="250" y2="250"/>
+        <line class="path-line" x1="380" y1="150" x2="250" y2="250"/>
+        <line class="path-line" x1="120" y1="250" x2="250" y2="350"/>
+        <line class="path-line" x1="380" y1="250" x2="250" y2="350"/>
+        <line class="path-line" x1="120" y1="350" x2="250" y2="450"/>
+        <line class="path-line" x1="380" y1="350" x2="250" y2="450"/>
+        <line class="path-line" x1="120" y1="450" x2="250" y2="540"/>
+        <line class="path-line" x1="380" y1="450" x2="250" y2="540"/>
+        <line class="path-line" x1="120" y1="150" x2="380" y2="250"/>
+        <line class="path-line" x1="380" y1="150" x2="120" y2="250"/>
+      </g>
+      <!-- Sefirot nodes -->
+      <g id="sefirot-group"></g>
+    </svg>
+  </div>
+  <div id="tree-info" style="max-width:700px;margin:0 auto;background:var(--ink-light);border:1px solid rgba(212,175,55,0.2);border-radius:6px;padding:1.5rem;min-height:100px;">
+    <p style="color:var(--parchment-dim);font-style:italic;text-align:center;">Selecciona una sefirá en el árbol para ver su significado.</p>
+  </div>
+</div>
+
+<!-- ════════════ TAB 2: SELECTOR 49 PUERTAS ════════════ -->
+<div id="tab-selector" class="section">
+  <h2 class="section-title">Las 49 Puertas del Omer</h2>
+  <p class="section-subtitle">Cada sefirá contiene a las otras siete. Selecciona la sefirá que rige el período (columna) y la sefirá que se refina dentro de ella (fila) para revelar la puerta del día.</p>
+  <div class="selector-panel">
+    <div class="selector-box">
+      <h3>Sefirá del Período</h3>
+      <div class="sub">La energía que rige la semana</div>
+      <div class="sefira-list" id="outer-list"></div>
+    </div>
+    <div class="selector-mid">
+      <div class="times">×</div>
+      <div class="label">contiene a</div>
+    </div>
+    <div class="selector-box">
+      <h3>Sefirá Refinada</h3>
+      <div class="sub">El atributo que se trabaja dentro</div>
+      <div class="sefira-list" id="inner-list"></div>
+    </div>
+  </div>
+  <div class="result-panel" id="result-panel">
+    <p class="result-placeholder">Selecciona una sefirá del período y una sefirá refinada para revelar la puerta del día.</p>
+  </div>
+</div>
+
+<!-- ════════════ TAB 3: MATRIZ 7x7 ════════════ -->
+<div id="tab-matrix" class="section">
+  <h2 class="section-title">Matriz de las 49 Puertas</h2>
+  <p class="section-subtitle">Filas = Sefirá que contiene · Columnas = Sefirá contenida. Cada celda es un día del Omer. Haz clic para ver el detalle.</p>
+  <div class="matrix-container">
+    <table class="matrix-table" id="matrix-table"></table>
+  </div>
+</div>
+
+<!-- ════════════ TAB 4: MOOD FINDER ════════════ -->
+<div id="tab-mood" class="section">
+  <div class="mood-section">
+    <h3>¿Cómo está tu alma hoy?</h3>
+    <p class="intro">El Árbol de la Vida es un mapa del alma. Según tu estado interior, una combinación de sefirot puede orientar tu trabajo espiritual del día.</p>
+    <div class="mood-buttons" id="mood-buttons"></div>
+    <div class="mood-result" id="mood-result"></div>
+  </div>
+</div>
+
+<!-- ════════════ TAB 5: 10 SEFIROT ════════════ -->
+<div id="tab-sefirot" class="section">
+  <h2 class="section-title">Las 10 Sefirot</h2>
+  <p class="section-subtitle">Los diez atributos divinos a través de los cuales se manifiesta lo infinito en el mundo finito.</p>
+  <div class="guide-grid" id="sefirot-grid"></div>
+</div>
+
+<!-- ════════════ TAB 6: 22 SENDAS ════════════ -->
+<div id="tab-paths" class="section">
+  <h2 class="section-title">Las 22 Sendas</h2>
+  <p class="section-subtitle">Cada senda conecta dos sefirot y se asocia a una letra hebrea, un arcano del Tarot y un camino de conciencia.</p>
+  <div class="paths-grid" id="paths-grid"></div>
+</div>
+
+<footer>
+  Árbol de la Vida Interactivo · Basado en la tradición cabalística del <em>Sefer Yetzirá</em>, el <em>Zohar</em> y la práctica del conteo del Omer.<br>
+  <a href="https://arielulloafuentes.blogspot.com/" target="_blank">arielulloafuentes.blogspot.com</a>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  DATA: 10 SEFIROT
+// ══════════════════════════════════════════════════════════
+const SEFIROT = [
+  { id:'keter',  heb:'כֶּתֶר',  name:'Keter',   es:'Corona',       color:'#f5ecd7', num:1,  pos:[250,60],  pillar:'medio',
+    desc:'La voluntad divina, el origen de todo. Más allá de la conciencia, es el punto donde lo infinito toca lo finito. En el alma humana es la raíz del deseo profundo, el propósito supremo.',
+    virtue:'Voluntad consciente', shadow:'Ego desmedido, desconexión del propósito' },
+  { id:'jokhma', heb:'חָכְמָה', name:'Jojmá',   es:'Sabiduría',    color:'#e8e8f0', num:2,  pos:[380,150], pillar:'derecha',
+    desc:'El flash intuitivo, la chispa primordial de la idea. Es el "padre" que fecunda la mente con la primera percepción de la verdad, antes de que sea elaborada.',
+    virtue:'Intuición luminosa', shadow:'Arrogancia intelectual, ideas sin fundamento' },
+  { id:'biná',   heb:'בִּינָה', name:'Biná',    es:'Entendimiento',color:'#c8d8e8', num:3,  pos:[120,150], pillar:'izquierda',
+    desc:'La capacidad de analizar, desarrollar y dar forma a la intuición. Es la "madre" que gesta la idea hasta hacerla comprensible. En el alma es la reflexión profunda.',
+    virtue:'Comprensión profunda', shadow:'Sobreanálisis, duda paralizante, frialdad' },
+  { id:'jesed',  heb:'חֶסֶד',  name:'Jésed',   es:'Bondad',       color:'#7a9cc6', num:4,  pos:[380,250], pillar:'derecha',
+    desc:'Amor expansivo, gracia sin límites, el deseo de dar sin medida. Es el agua que se derrama. En el alma es la generosidad, la compasión, el amor incondicional.',
+    virtue:'Amor incondicional', shadow:'Permisividad, falta de límites, amor asfixiante' },
+  { id:'guevurá',heb:'גְּבוּרָה',name:'Guevurá', es:'Rigor',        color:'#a83232', num:5,  pos:[120,250], pillar:'izquierda',
+    desc:'Fuerza, disciplina, juicio, la capacidad de limitar y definir. Es el fuego que purifica. En el alma es la fortaleza interior, el respeto, los límites necesarios.',
+    virtue:'Disciplina y fortaleza', shadow:'Dureza excesiva, crueldad, rigidez, juicio' },
+  { id:'tiferet',heb:'תִּפְאֶרֶת',name:'Tiféret', es:'Belleza',      color:'#4a8a5c', num:6,  pos:[250,350], pillar:'medio',
+    desc:'El equilibrio armonioso entre Jésed y Guevurá. Es la belleza que surge de la integración de los opuestos, la compasión verdadera, el corazón del árbol. En el alma es la verdad interior.',
+    virtue:'Armonía y compasión', shadow:'Indecisión, tibieza, vanidad' },
+  { id:'netzaj', heb:'נֶצַח',  name:'Netzaj',  es:'Victoria',     color:'#c69a5c', num:7,  pos:[380,350], pillar:'derecha',
+    desc:'Perseverancia, eternidad, la capacidad de superar obstáculos. Es la fuerza activa que vence el tiempo. En el alma es la ambición noble, la resistencia, el deseo de trascender.',
+    virtue:'Perseverancia', shadow:'Dominación, terquedad, orgullo competitivo' },
+  { id:'hod',    heb:'הוֹד',   name:'Hod',     es:'Esplendor',    color:'#8a6ca8', num:8,  pos:[120,350], pillar:'izquierda',
+    desc:'Humildad, gratitud, reconocimiento de lo recibido. Es la capacidad de someterse a algo mayor. En el alma es la sencillez, la honestidad, la rendición gozosa.',
+    virtue:'Humildad y gratitud', shadow:'Sumisión excesiva, autosabotaje, cinismo' },
+  { id:'yesod',  heb:'יְסוֹד', name:'Yesod',   es:'Fundamento',   color:'#6a4a8a', num:9,  pos:[250,450], pillar:'medio',
+    desc:'El canal que conecta todo lo anterior con la manifestación. Es la sexualidad sagrada, la comunicación profunda, la capacidad de unir. En el alma es la integridad, la coherencia.',
+    virtue:'Integridad y conexión', shadow:'Promiscuidad, superficialidad, aislamiento' },
+  { id:'maljut', heb:'מַלְכוּת',name:'Maljut',  es:'Reino',        color:'#d4af37', num:10, pos:[250,540], pillar:'medio',
+    desc:'La manifestación concreta, el reino donde lo divino se hace materia. No tiene luz propia; recibe de todas las demás. En el alma es la presencia, la acción, el habla, el cuerpo.',
+    virtue:'Presencia y acción', shadow:'Materialismo, pasividad, desconexión de lo sagrado' }
+];
+
+// Las 7 sefirot inferiores (Zeqir Anpin + Maljut) usadas en el Omer
+const SEFIROT_OMER = ['jesed','guevurá','tiferet','netzaj','hod','yesod','maljut'];
+const OMER = SEFIROT.filter(s => SEFIROT_OMER.includes(s.id));
+
+// ══════════════════════════════════════════════════════════
+//  DATA: 49 PUERTAS DEL OMER
+//  outer = sefirá que contiene (semana), inner = refinada (día)
+// ══════════════════════════════════════════════════════════
+const GATES = {};
+function g(outer, inner, day, name, desc, practice) {
+  GATES[outer+'_'+inner] = { day, name, desc, practice };
+}
+
+// ── JÉSED contiene a las 7 ──
+g('jesed','jesed',1,'Jésed de Jésed','El amor dentro del amor. La bondad pura sin filtros, la generosidad desbordante. Es el primer día: reconocer que el amor es la raíz de todo.','Práctica: Realiza un acto de bondad anónimo hoy. Pregúntate: ¿a quién puedo dar sin esperar nada en retorno?');
+g('jesed','guevurá',2,'Guevurá de Jésed','La disciplina dentro del amor. El amor verdadero requiere límites; no todo lo que se da nutre. Aprende a decir no desde el amor.','Práctica: Identifica un "sí" que has dicho por compromiso y que te está dañando. Establece un límite amoroso.');
+g('jesed','tiferet',3,'Tiféret de Jésed','La armonía dentro del amor. El amor equilibrado que no se vuelca ni en exceso ni en defecto. Es la compasión madura.','Práctica: Medita sobre una relación donde das demasiado o muy poco. Busca el punto medio.');
+g('jesed','netzaj',4,'Netzaj de Jésed','La perseverancia dentro del amor. Amar sin rendirse, incluso cuando es difícil. El amor que supera los obstáculos del tiempo.','Práctica: Escribe una carta o mensaje a alguien que amas expresando tu compromiso a largo plazo.');
+g('jesed','hod',5,'Hod de Jésed','La humildad dentro del amor. Amar sin posesión, sin esperar reciprocidad. El amor que se da como ofrenda, no como intercambio.','Práctica: Practica la gratitud por el amor recibido, sin exigir más. Agradece en silencio.');
+g('jesed','yesod',6,'Yesod de Jésed','El fundamento dentro del amor. Conectar el amor con la acción concreta. Que el amor se encarne en hechos, no solo en palabras.','Práctica: Transforma un sentimiento amoroso en una acción tangible hoy. Comunica, construye, repara.');
+g('jesed','maljut',7,'Maljut de Jésed','El reino dentro del amor. Manifestar el amor en el mundo material. Que tu bondad se haga visible en lo cotidiano.','Práctica: Realiza un acto de bondad en tu entorno físico: tu casa, tu trabajo, tu comunidad. Hazlo visible.');
+
+// ── GUEVURÁ contiene a las 7 ──
+g('guevurá','jesed',8,'Jésed de Guevurá','La bondad dentro del rigor. Que la disciplina no se vuelva crueldad. Toda ley necesita compasión para ser humana.','Práctica: Aplica una regla o límite que tengas con un gesto de ternura. Suaviza sin ceder.');
+g('guevurá','guevurá',9,'Guevurá de Guevurá','El rigor dentro del rigor. La disciplina pura, la fortaleza sin mezcla. Es el fuego que purifica sin consumir.','Práctica: Identifica un hábito dañino y elimínalo hoy con decisión total. Sin excusas.');
+g('guevurá','tiferet',10,'Tiféret de Guevurá','La armonía dentro del rigor. El juicio equilibrado, la justicia temperada por la misericordia.','Práctica: Ante una decisión difícil, busca el punto donde la firmeza y la compasión se encuentran.');
+g('guevurá','netzaj',11,'Netzaj de Guevurá','La perseverancia dentro del rigor. Mantener la disciplina en el tiempo. La fortaleza que no flaquea.','Práctica: Comprométete con una práctica difícil por 7 días. No la abandones aunque cueste.');
+g('guevurá','hod',12,'Hod de Guevurá','La humildad dentro del rigor. Reconocer que la fortaleza viene de algo mayor que tú. Disciplina sin arrogancia.','Práctica: Agradece por las dificultades que te han formado. Reconoce que no estás solo en tu esfuerzo.');
+g('guevurá','yesod',13,'Yesod de Guevurá','El fundamento dentro del rigor. Que la disciplina se conecte con tu propósito profundo. Fuerza con dirección.','Práctica: Pregúntate: ¿para qué me sirve esta disciplina? Conecta tu esfuerzo con un significado mayor.');
+g('guevurá','maljut',14,'Maljut de Guevurá','El reino dentro del rigor. Manifestar la fortaleza en lo concreto. La disciplina hecha acción visible.','Práctica: Establece una regla práctica en tu vida diaria y cúmplela públicamente. Sé ejemplo.');
+
+// ── TIFÉRET contiene a las 7 ──
+g('tiferet','jesed',15,'Jésed de Tiféret','La bondad dentro de la armonía. La compasión que surge del equilibrio. Amar desde el centro.','Práctica: Ofrece tu ayuda a alguien desde la calma, no desde la urgencia. Escucha antes de actuar.');
+g('tiferet','guevurá',16,'Guevurá de Tiféret','El rigor dentro de la armonía. La capacidad de decir no desde el equilibrio. Límites armónicos.','Práctica: Define un límite necesario en una relación importante. Hazlo con claridad y sin culpa.');
+g('tiferet','tiferet',17,'Tiféret de Tiféret','La armonía dentro de la armonía. El corazón del corazón. La belleza pura, la verdad integral.','Práctica: Medita en silencio 20 minutos. Busca el centro de ti mismo donde los opuestos se reconcilian.');
+g('tiferet','netzaj',18,'Netzaj de Tiféret','La perseverancia dentro de la armonía. Mantener el equilibrio en el tiempo. La belleza que perdura.','Práctica: Revisa un proyecto o relación: ¿sigue en equilibrio? Ajusta lo necesario sin romperlo.');
+g('tiferet','hod',19,'Hod de Tiféret','La humildad dentro de la armonía. La belleza sin vanidad. La verdad sin pretensión.','Práctica: Reconoce un don tuyo sin justificarte ni minimizarlo. Acepta tu belleza con sencillez.');
+g('tiferet','yesod',20,'Yesod de Tiféret','El fundamento dentro de la armonía. Conectar el equilibrio con la acción. La verdad encarnada.','Práctica: Toma una decisión importante desde el corazón y llévala a los hechos hoy.');
+g('tiferet','maljut',21,'Maljut de Tiféret','El reino dentro de la armonía. Manifestar la belleza en el mundo. La verdad visible.','Práctica: Crea algo bello hoy: un plato, un gesto, un espacio. Que la armonía se haga materia.');
+
+// ── NETZAJ contiene a las 7 ──
+g('netzaj','jesed',22,'Jésed de Netzaj','La bondad dentro de la perseverancia. Luchar con amor, no con odio. La ambición noble.','Práctica: Persigue una meta hoy con espíritu de servicio, no de conquista.');
+g('netzaj','guevurá',23,'Guevurá de Netzaj','El rigor dentro de la perseverancia. La disciplina del guerrero. La fuerza enfocada.','Práctica: Elimina una distracción importante que te aleja de tu meta. Sé implacable contigo mismo.');
+g('netzaj','tiferet',24,'Tiféret de Netzaj','La armonía dentro de la perseverancia. Perseverar sin fanatismo. La victoria equilibrada.','Práctica: Evalúa si tu esfuerzo actual está en armonía con tu vida. Ajusta sin abandonar.');
+g('netzaj','netzaj',25,'Netzaj de Netzaj','La perseverancia dentro de la perseverancia. La eternidad del espíritu. La victoria pura.','Práctica: Recuerda por qué empezaste. Reconecta con tu propósito original. No te rindas.');
+g('netzaj','hod',26,'Hod de Netzaj','La humildad dentro de la perseverancia. Vencer sin arrogancia. El éxito como don, no como mérito propio.','Práctica: Agradece a quienes te ayudaron en tu camino. Reconoce que no llegaste solo.');
+g('netzaj','yesod',27,'Yesod de Netzaj','El fundamento dentro de la perseverancia. Conectar la lucha con el propósito profundo.','Práctica: Pregúntate: ¿qué estoy construyendo realmente? Asegúrate de que tu esfuerzo tenga raíz.');
+g('netzaj','maljut',28,'Maljut de Netzaj','El reino dentro de la perseverancia. La victoria manifestada. El esfuerzo hecho realidad.','Práctica: Celebra un logro concreto. Haz visible lo que has construido con tu perseverancia.');
+
+// ── HOD contiene a las 7 ──
+g('hod','jesed',29,'Jésed de Hod','La bondad dentro de la humildad. La gratitud gozosa. La rendición amorosa.','Práctica: Escribe 10 cosas por las que estás agradecido hoy. Hazlo con alegría, no por obligación.');
+g('hod','guevurá',30,'Guevurá de Hod','El rigor dentro de la humildad. La humildad que no se autodestruye. La rendición con dignidad.','Práctica: Identifica un área donde te menosprecias. Establece un límite de amor propio.');
+g('hod','tiferet',31,'Tiféret de Hod','La armonía dentro de la humildad. La sencillez verdadera. La humildad bella.','Práctica: Practica la sencillez en un área de tu vida: vestimenta, palabras, necesidades.');
+g('hod','netzaj',32,'Netzaj de Hod','La perseverancia dentro de la humildad. Mantener la gratitud en el tiempo. La humildad constante.','Práctica: Establece una práctica diaria de gratitud. No la abandones en los días difíciles.');
+g('hod','hod',33,'Hod de Hod','La humildad dentro de la humildad. La rendición pura. El esplendor de la sencillez.','Práctica: Dedica un día a no destacar, a no tener razón, a servir en silencio. Disfruta la invisibilidad.');
+g('hod','yesod',34,'Yesod de Hod','El fundamento dentro de la humildad. Conectar la gratitud con la acción. La rendición encarnada.','Práctica: Transforma tu gratitud en un acto concreto de servicio. Agradece con las manos, no solo con la boca.');
+g('hod','maljut',35,'Maljut de Hod','El reino dentro de la humildad. Manifestar la gratitud en lo cotidiano. La sencillez visible.','Práctica: Agradece públicamente a alguien. Haz visible tu gratitud en el mundo material.');
+
+// ── YESOD contiene a las 7 ──
+g('yesod','jesed',36,'Jésed de Yesod','La bondad dentro del fundamento. La conexión amorosa. La intimidad que nutre.','Práctica: Profundiza una relación importante hoy. Comparte algo vulnerable con amor.');
+g('yesod','guevurá',37,'Guevurá de Yesod','El rigor dentro del fundamento. La integridad que no cede. La fidelidad a uno mismo.','Práctica: Identifica una incoherencia entre lo que dices y lo que haces. Corrígela hoy.');
+g('yesod','tiferet',38,'Tiféret de Yesod','La armonía dentro del fundamento. La conexión equilibrada. La intimidad verdadera.','Práctica: Busca el equilibrio entre dar y recibir en una relación cercana. Ajusta la balanza.');
+g('yesod','netzaj',39,'Netzaj de Yesod','La perseverancia dentro del fundamento. La fidelidad en el tiempo. La conexión que perdura.','Práctica: Renueva un compromiso importante. Reafirma tu fidelidad a algo o alguien.');
+g('yesod','hod',40,'Hod de Yesod','La humildad dentro del fundamento. La conexión sin posesión. La intimidad que respeta.','Práctica: Practica la escucha profunda sin intervenir. Deja que el otro sea, sin apropiarte de su proceso.');
+g('yesod','yesod',41,'Yesod de Yesod','El fundamento dentro del fundamento. La integridad pura. La conexión con la raíz.','Práctica: Medita sobre tu fundamento: ¿en qué se apoya tu vida? Reconecta con tu esencia.');
+g('yesod','maljut',42,'Maljut de Yesod','El reino dentro del fundamento. La conexión manifestada. La intimidad encarnada.','Práctica: Materializa una conexión importante: un encuentro, un proyecto conjunto, un acto físico de unión.');
+
+// ── MALJUT contiene a las 7 ──
+g('maljut','jesed',43,'Jésed de Maljut','La bondad dentro del reino. La generosidad en la acción. El servicio concreto.','Práctica: Realiza un acto de servicio tangible hoy. Que tus manos den lo que tu corazón siente.');
+g('maljut','guevurá',44,'Guevurá de Maljut','El rigor dentro del reino. La disciplina en la manifestación. La acción firme.','Práctica: Termina algo que has dejado inconcluso. Lleva la disciplina hasta el final concreto.');
+g('maljut','tiferet',45,'Tiféret de Maljut','La armonía dentro del reino. La belleza en lo cotidiano. La manifestación equilibrada.','Práctica: Embellece un espacio de tu vida diaria. Que lo material refleje armonía.');
+g('maljut','netzaj',46,'Netzaj de Maljut','La perseverancia dentro del reino. La acción constante. La manifestación que perdura.','Práctica: Establece una rutina práctica que sostenga tus logros. No dejes que lo construido se pierda.');
+g('maljut','hod',47,'Hod de Maljut','La humildad dentro del reino. El servicio sin ego. La manifestación como ofrenda.','Práctica: Realiza una tarea cotidiana como si fuera un ritual. Ofrece lo ordinario como sagrado.');
+g('maljut','yesod',48,'Yesod de Maljut','El fundamento dentro del reino. La conexión con la manifestación. La presencia encarnada.','Práctica: Practica la presencia plena en tu cuerpo hoy. Siente cada acción, habita tu materia.');
+g('maljut','maljut',49,'Maljut de Maljut','El reino dentro del reino. La manifestación pura. Shavuot: la recepción de la Torá. La culminación del camino.','Práctica: Celebra el fin del camino. Prepárate para recibir algo nuevo. La culminación es también un comienzo.');
+
+// ══════════════════════════════════════════════════════════
+//  DATA: 22 SENDAS
+// ══════════════════════════════════════════════════════════
+const PATHS = [
+  { letter:'א', name:'Aleph', meaning:'Buey / Espíritu', connects:'Keter → Jojmá', tarot:'El Loco' },
+  { letter:'ב', name:'Bet', meaning:'Casa', connects:'Keter → Biná', tarot:'El Mago' },
+  { letter:'ג', name:'Guímel', meaning:'Camello', connects:'Keter → Tiféret', tarot:'La Sacerdotisa' },
+  { letter:'ד', name:'Dálet', meaning:'Puerta', connects:'Biná → Jojmá', tarot:'La Emperatriz' },
+  { letter:'ה', name:'He', meaning:'Ventana', connects:'Biná → Tiféret', tarot:'El Emperador' },
+  { letter:'ו', name:'Vav', meaning:'Clavo / Gancho', connects:'Tiféret → Jésed', tarot:'El Hierofante' },
+  { letter:'ז', name:'Záyin', meaning:'Espada', connects:'Tiféret → Guevurá', tarot:'Los Enamorados' },
+  { letter:'ח', name:'Jet', meaning:'Verja', connects:'Jésed → Guevurá', tarot:'El Carro' },
+  { letter:'ט', name:'Tet', meaning:'Serpiente', connects:'Jésed → Tiféret', tarot:'La Fuerza' },
+  { letter:'י', name:'Yod', meaning:'Mano', connects:'Jojmá → Jésed', tarot:'El Ermitaño' },
+  { letter:'כ', name:'Kaf', meaning:'Palma', connects:'Jojmá → Biná', tarot:'La Rueda' },
+  { letter:'ל', name:'Lámed', meaning:'Aguijón', connects:'Keter → Tiféret (vía Jojmá)', tarot:'La Justicia' },
+  { letter:'מ', name:'Mem', meaning:'Agua', connects:'Guevurá → Tiféret', tarot:'El Colgado' },
+  { letter:'נ', name:'Nun', meaning:'Pez', connects:'Tiféret → Netzaj', tarot:'La Muerte' },
+  { letter:'ס', name:'Sámej', meaning:'Apoyo', connects:'Tiféret → Yesod', tarot:'La Templanza' },
+  { letter:'ע', name:'Áyin', meaning:'Ojo', connects:'Guevurá → Hod', tarot:'El Diablo' },
+  { letter:'פ', name:'Pe', meaning:'Boca', connects:'Hod → Netzaj', tarot:'La Torre' },
+  { letter:'צ', name:'Tsadi', meaning:'Anzuelo', connects:'Netzaj → Yesod', tarot:'La Estrella' },
+  { letter:'ק', name:'Qof', meaning:'Nuca', connects:'Yesod → Maljut', tarot:'La Luna' },
+  { letter:'ר', name:'Resh', meaning:'Cabeza', connects:'Tiféret → Hod', tarot:'El Sol' },
+  { letter:'ש', name:'Shin', meaning:'Diente / Fuego', connects:'Yesod → Maljut (vía Tiféret)', tarot:'El Juicio' },
+  { letter:'ת', name:'Tav', meaning:'Marca', connects:'Netzaj → Maljut', tarot:'El Mundo' }
+];
+
+// ══════════════════════════════════════════════════════════
+//  DATA: MOODS / ESTADOS DEL ALMA
+// ══════════════════════════════════════════════════════════
+const MOODS = [
+  { label:'😤 Con ira', outer:'guevurá', inner:'jesed',
+    reason:'Tu rigor se ha vuelto fuego sin amor. Necesitas reintegrar la bondad (Jésed) dentro de tu fuerza. La disciplina sin compasión se vuelve crueldad.',
+    sefira:'Trabaja Guevurá de Jésed: que tu fortaleza se temple con amor. Pregúntate: ¿a quién estoy juzgando sin misericordia?' },
+  { label:'😢 Triste', outer:'jesed', inner:'tiferet',
+    reason:'Tu amor se ha desbordado sin equilibrio. Necesitas armonía (Tiféret) dentro de tu bondad. La compasión madura sabe dar y recibir.',
+    sefira:'Trabaja Tiféret de Jésed: busca el punto medio entre dar demasiado y recibir poco. La armonía sana el corazón.' },
+  { label:'😰 Ansioso', outer:'netzaj', inner:'hod',
+    reason:'Tu perseverancia se ha vuelto ansiedad. Necesitas humildad (Hod) dentro de tu esfuerzo. La rendición calma la lucha.',
+    sefira:'Trabaja Hod de Netzaj: rinde el resultado a algo mayor. No todo depende de tu fuerza. Agradece lo que ya tienes.' },
+  { label:'😶 Apatía', outer:'maljut', inner:'netzaj',
+    reason:'Tu manifestación se ha detenido. Necesitas perseverancia (Netzaj) dentro de tu reino. La acción constante despierta lo dormido.',
+    sefira:'Trabaja Netzaj de Maljut: comprométete con una acción pequeña pero constante. El movimiento genera vida.' },
+  { label:'🤔 Confundido', outer:'biná', inner:'jokhma',
+    reason:'Tu entendimiento ha perdido contacto con la intuición. Necesitas sabiduría (Jojmá) dentro de tu análisis. La razón sin chispa se vuelve laberinto.',
+    sefira:'Trabaja Jojmá de Biná: sal del análisis y busca el flash intuitivo. Medita, camina, deja que la idea llegue sola.' },
+  { label:'😡 Enojado', outer:'guevurá', inner:'tiferet',
+    reason:'Tu rigor ha perdido armonía. Necesitas belleza (Tiféret) dentro de tu fuerza. La justicia temperada por la misericordia es verdadera fortaleza.',
+    sefira:'Trabaja Tiféret de Guevurá: antes de juzgar, busca el equilibrio. La ira tiene información, pero no es la maestra.' },
+  { label:'😊 Alegre', outer:'jesed', inner:'jesed',
+    reason:'Tu bondad está en su punto. Es el momento de Jésed de Jésed: el amor dentro del amor. No contengas tu generosidad.',
+    sefira:'Trabaja Jésed de Jésed: comparte tu alegría sin medida. El amor se multiplica al darse.' },
+  { label:'😴 Agotado', outer:'hod', inner:'hod',
+    reason:'Tu humildad se ha vuelto autosabotaje. Necesitas Hod de Hod: la rendición verdadera, no la derrota. Descansa desde la gratitud, no desde el cansancio.',
+    sefira:'Trabaja Hod de Hod: agradece tu cuerpo, tus límites. Descansa como ofrenda, no como huida.' },
+  { label:'🥰 Enamorado', outer:'yesod', inner:'jesed',
+    reason:'Tu fundamento se abre al amor. Yesod de Jésed: la conexión amorosa encarnada. Es el momento de profundizar.',
+    sefira:'Trabaja Yesod de Jésed: conecta tu amor con la intimidad real. Comparte lo vulnerable. Construye fundamento.' },
+  { label:'😨 Con miedo', outer:'guevurá', inner:'netzaj',
+    reason:'Tu rigor se ha vuelto parálisis. Necesitas perseverancia (Netzaj) dentro de tu fuerza. El coraje es avanzar con miedo, no sin él.',
+    sefira:'Trabaja Netzaj de Guevurá: da un paso pequeño hacia lo que temes. La fortaleza se prueba en el movimiento.' },
+  { label:'🧘 En paz', outer:'tiferet', inner:'tiferet',
+    reason:'Tu armonía está en su centro. Tiféret de Tiféret: la belleza pura. No la alteres; simplemente habítala.',
+    sefira:'Trabaja Tiféret de Tiféret: medita en el centro de tu corazón. La paz es un logro; presérvala.' },
+  { label:'💡 Inspirado', outer:'jokhma', inner:'tiferet',
+    reason:'Tu sabiduría busca forma. Necesitas armonía (Tiféret) dentro de tu intuición. La chispa necesita equilibrio para encender.',
+    sefira:'Trabaja Tiféret de Jojmá: integra tu inspiración con el corazón. Que la idea se vuelva bella y verdadera.' },
+  { label:'🏋️ Motivado', outer:'netzaj', inner:'yesod',
+    reason:'Tu perseverancia busca fundamento. Yesod de Netzaj: conecta tu esfuerzo con tu raíz. Que la lucha tenga sentido.',
+    sefira:'Trabaja Yesod de Netzaj: pregúntate por qué luchas. Conecta tu ambición con tu propósito profundo.' },
+  { label:'🙏 Agradecido', outer:'hod', inner:'yesod',
+    reason:'Tu gratitud busca encarnarse. Yesod de Hod: transforma el agradecimiento en conexión concreta. Que la gratitud se haga fundamento.',
+    sefira:'Trabaja Yesod de Hod: agradece con actos, no solo con palabras. Sirve desde la gratitud.' }
+];
+
+// ══════════════════════════════════════════════════════════
+//  TREE VISUALIZATION
+// ══════════════════════════════════════════════════════════
+function buildTree() {
+  const group = document.getElementById('sefirot-group');
+  SEFIROT.forEach(s => {
+    const [x, y] = s.pos;
+    const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    node.setAttribute('class', 'sefira-node');
+    node.setAttribute('data-id', s.id);
+    node.style.color = s.color;
+    node.innerHTML = `
+      <circle cx="${x}" cy="${y}" r="28" fill="${s.color}" stroke="${s.color}" stroke-width="1.5" opacity="0.85"/>
+      <text x="${x}" y="${y-38}" text-anchor="middle" class="hebrew-label">${s.heb}</text>
+      <text x="${x}" y="${y+4}" text-anchor="middle" fill="#0a0e2a" font-size="11" font-weight="700">${s.num}</text>
+      <text x="${x}" y="${y+42}" text-anchor="middle" class="name-label">${s.name}</text>
+    `;
+    node.addEventListener('click', () => showSefiraInfo(s.id));
+    group.appendChild(node);
+  });
+}
+
+function showSefiraInfo(id) {
+  const s = SEFIROT.find(x => x.id === id);
+  if (!s) return;
+  // Highlight node
+  document.querySelectorAll('.sefira-node circle').forEach(c => {
+    c.setAttribute('stroke-width', '1.5');
+    c.style.filter = '';
+  });
+  const node = document.querySelector(`.sefira-node[data-id="${id}"] circle`);
+  if (node) {
+    node.setAttribute('stroke-width', '3');
+    node.style.filter = 'drop-shadow(0 0 12px ' + s.color + ')';
+  }
+  const info = document.getElementById('tree-info');
+  info.innerHTML = `
+    <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem;">
+      <div style="width:60px;height:60px;border-radius:50%;background:${s.color};display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:#0a0e2a;flex-shrink:0;">${s.num}</div>
+      <div>
+        <div style="font-size:1.4rem;color:${s.color};direction:rtl;display:inline-block;margin-right:0.5rem;">${s.heb}</div>
+        <div style="font-size:1.3rem;color:var(--gold-light);display:inline-block;">${s.name}</div>
+        <div style="font-size:0.85rem;color:var(--parchment-dim);font-style:italic;">${s.es} · Pilar ${s.pillar}</div>
+      </div>
+    </div>
+    <p style="font-size:0.9rem;color:var(--parchment);line-height:1.7;margin-bottom:1rem;">${s.desc}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;font-size:0.82rem;">
+      <div style="padding:0.7rem;background:rgba(74,138,92,0.1);border-left:3px solid var(--green-tiferet);border-radius:0 4px 4px 0;">
+        <strong style="color:#7bc492;display:block;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.2rem;">Virtud</strong>
+        ${s.virtue}
+      </div>
+      <div style="padding:0.7rem;background:rgba(168,50,50,0.1);border-left:3px solid var(--red-gevurah);border-radius:0 4px 4px 0;">
+        <strong style="color:#d87070;display:block;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.2rem;">Sombra</strong>
+        ${s.shadow}
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  TAB NAVIGATION
+// ══════════════════════════════════════════════════════════
+function showTab(name, e) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (e && e.target) e.target.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════
+//  SELECTOR 49 PUERTAS
+// ══════════════════════════════════════════════════════════
+let selOuter = null;
+let selInner = null;
+
+function buildSelector() {
+  const outerList = document.getElementById('outer-list');
+  const innerList = document.getElementById('inner-list');
+  OMER.forEach(s => {
+    const html = `
+      <div class="sefira-item" data-id="${s.id}" onclick="selectOuter('${s.id}')">
+        <div class="sefira-dot" style="background:${s.color};">${s.num-3}</div>
+        <div class="sefira-info">
+          <span class="heb">${s.heb}</span><span class="name">${s.name}</span>
+          <span class="attr">${s.es}</span>
+        </div>
+      </div>`;
+    outerList.innerHTML += html;
+    innerList.innerHTML += html.replace("selectOuter","selectInner");
+  });
+}
+
+function selectOuter(id) {
+  selOuter = id;
+  document.querySelectorAll('#outer-list .sefira-item').forEach(c => {
+    c.classList.toggle('selected', c.dataset.id === id);
+  });
+  updateResult();
+}
+function selectInner(id) {
+  selInner = id;
+  document.querySelectorAll('#inner-list .sefira-item').forEach(c => {
+    c.classList.toggle('selected', c.dataset.id === id);
+  });
+  updateResult();
+}
+
+function updateResult() {
+  const panel = document.getElementById('result-panel');
+  if (!selOuter || !selInner) {
+    panel.innerHTML = '<p class="result-placeholder">Selecciona una sefirá del período y una sefirá refinada para revelar la puerta del día.</p>';
+    return;
+  }
+  const gate = GATES[selOuter+'_'+selInner];
+  if (!gate) {
+    panel.innerHTML = '<p class="result-placeholder">Combinación no encontrada</p>';
+    return;
+  }
+  const outerS = SEFIROT.find(s=>s.id===selOuter);
+  const innerS = SEFIROT.find(s=>s.id===selInner);
+  panel.innerHTML = `
+    <div class="result-content fade-in">
+      <div class="result-header">
+        <div class="result-day">Puerta del Día ${gate.day} del Omer</div>
+        <div class="result-hebrew">${innerS.heb} שֶׁל ${outerS.heb}</div>
+        <div class="result-combo">${innerS.name} de ${outerS.name}</div>
+        <div class="result-subtitle">${innerS.es} dentro de ${outerS.es}</div>
+      </div>
+      <div class="result-grid">
+        <div class="result-card">
+          <h4>Sefirá que contiene (${outerS.name})</h4>
+          <p>La energía de <span class="heb-inline">${outerS.heb}</span> (${outerS.es}) rige esta semana. Es el contexto mayor, el atributo dominante del período. ${outerS.desc.split('.')[0]}.</p>
+        </div>
+        <div class="result-card">
+          <h4>Sefirá refinada (${innerS.name})</h4>
+          <p>Dentro de ese contexto, se trabaja <span class="heb-inline">${innerS.heb}</span> (${innerS.es}). Es el atributo específico que se purifica hoy. ${innerS.desc.split('.')[0]}.</p>
+        </div>
+      </div>
+      <div class="result-reflection">
+        <h4>✡ Reflexión de la puerta</h4>
+        <p>${gate.desc}</p>
+      </div>
+      <div class="result-practice">
+        <h4>🕯 Práctica del día</h4>
+        <p>${gate.practice}</p>
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+//  MATRIX 7x7
+// ══════════════════════════════════════════════════════════
+function buildMatrix() {
+  const table = document.getElementById('matrix-table');
+  let html = '<tr><th class="corner">Contiene ↓<br>Refina →</th>';
+  OMER.forEach(s => {
+    html += `<th><span class="heb-small">${s.heb}</span>${s.name}</th>`;
+  });
+  html += '</tr>';
+  OMER.forEach(outer => {
+    html += `<tr><td class="row-header"><span class="heb-small">${outer.heb}</span>${outer.name}</td>`;
+    OMER.forEach(inner => {
+      const gate = GATES[outer.id+'_'+inner.id];
+      if (gate) {
+        html += `<td onclick="goToGate('${outer.id}','${inner.id}')" title="${gate.name}">
+          <span class="matrix-num">${gate.day}</span>
+          <span class="matrix-name">${inner.name}</span>
+        </td>`;
+      } else {
+        html += '<td>—</td>';
+      }
+    });
+    html += '</tr>';
+  });
+  table.innerHTML = html;
+}
+
+function goToGate(outerId, innerId) {
+  selOuter = outerId;
+  selInner = innerId;
+  document.querySelectorAll('#outer-list .sefira-item').forEach(c => {
+    c.classList.toggle('selected', c.dataset.id === outerId);
+  });
+  document.querySelectorAll('#inner-list .sefira-item').forEach(c => {
+    c.classList.toggle('selected', c.dataset.id === innerId);
+  });
+  updateResult();
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-selector').classList.add('active');
+  document.querySelectorAll('.tab-btn')[1].classList.add('active');
+  document.getElementById('result-panel').scrollIntoView({behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════════════════
+//  MOOD FINDER
+// ══════════════════════════════════════════════════════════
+function buildMoodFinder() {
+  const container = document.getElementById('mood-buttons');
+  MOODS.forEach((m, i) => {
+    container.innerHTML += `<button class="mood-btn" onclick="selectMood(${i})">${m.label}</button>`;
+  });
+}
+
+function selectMood(idx) {
+  document.querySelectorAll('.mood-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  const m = MOODS[idx];
+  const outerS = SEFIROT.find(s=>s.id===m.outer);
+  const innerS = SEFIROT.find(s=>s.id===m.inner);
+  const gate = GATES[m.outer+'_'+m.inner];
+  const result = document.getElementById('mood-result');
+  result.style.display = 'block';
+  result.innerHTML = `
+    <h4>${m.label} → ${innerS.heb} ${innerS.name} dentro de ${outerS.heb} ${outerS.name}</h4>
+    <p>${m.reason}</p>
+    <div class="mood-sefira-box">
+      <strong>✡ Sefirá recomendada para trabajar hoy:</strong><br>
+      ${m.sefira}
+    </div>
+    ${gate ? `<div style="margin-top:1rem;padding:0.9rem;background:rgba(212,175,55,0.08);border-radius:6px;">
+      <strong style="color:var(--gold);">Puerta del Omer: Día ${gate.day} — ${gate.name}</strong><br>
+      <span style="font-size:0.85rem;color:var(--parchment);font-style:italic;">${gate.desc}</span>
+    </div>` : ''}
+    <button onclick="goToGate('${m.outer}','${m.inner}')" style="margin-top:1rem;padding:0.5rem 1.2rem;background:var(--gold);color:var(--ink);border:none;border-radius:4px;cursor:pointer;font-family:inherit;font-size:0.82rem;">
+      Ver puerta completa →
+    </button>`;
+  result.scrollIntoView({behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════════════════
+//  GUIDE 10 SEFIROT
+// ══════════════════════════════════════════════════════════
+function buildSefirotGuide() {
+  const grid = document.getElementById('sefirot-grid');
+  SEFIROT.forEach(s => {
+    grid.innerHTML += `
+      <div class="guide-card" style="--card-color:${s.color};">
+        <div class="top-row">
+          <div class="big-dot" style="background:${s.color};">${s.num}</div>
+          <div class="titles">
+            <h4><span class="heb-big">${s.heb}</span>${s.name}</h4>
+            <div class="attr-line">${s.es} · Pilar ${s.pillar}</div>
+          </div>
+        </div>
+        <div class="desc">${s.desc}</div>
+        <div class="two-col">
+          <div class="col-virtue">
+            <strong>Virtud</strong>
+            ${s.virtue}
+          </div>
+          <div class="col-shadow">
+            <strong>Sombra</strong>
+            ${s.shadow}
+          </div>
+        </div>
+      </div>`;
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  GUIDE 22 PATHS
+// ══════════════════════════════════════════════════════════
+function buildPathsGuide() {
+  const grid = document.getElementById('paths-grid');
+  PATHS.forEach(p => {
+    grid.innerHTML += `
+      <div class="path-card">
+        <div class="path-letter">${p.letter}</div>
+        <div class="path-info">
+          <div class="path-name">${p.name}</div>
+          <div class="path-meaning">${p.meaning} · ${p.tarot}</div>
+          <div class="path-connects">↔ ${p.connects}</div>
+        </div>
+      </div>`;
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildTree();
+  buildSelector();
+  buildMatrix();
+  buildMoodFinder();
+  buildSefirotGuide();
+  buildPathsGuide();
+});
+</script>
+</body>
+</html>
